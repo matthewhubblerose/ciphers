@@ -26,12 +26,28 @@ export function transform(
 }
 export const caesar = (text: string, shift: number, decrypt = true, preserve = false) =>
   transform(text, (c) => ABC[mod(ABC.indexOf(c) + (decrypt ? -shift : shift))], preserve);
-export function vigenere(text: string, key: string, decrypt = true, preserve = false) {
-  const clean = letters(key);
+export type VigenereVariant = "vigenere" | "beaufort" | "variant-beaufort" | "gronsfeld";
+export function vigenere(
+  text: string,
+  key: string,
+  decrypt = true,
+  preserve = false,
+  variant: VigenereVariant = "vigenere",
+) {
+  const clean = variant === "gronsfeld" ? key.trim() : letters(key);
+  if (variant === "gronsfeld" && !/^\d+$/.test(clean))
+    throw new Error("Enter a Gronsfeld key containing only digits 0–9.");
   if (!clean) throw new Error("Enter a key containing at least one letter.");
   return transform(
     text,
-    (c, i) => ABC[mod(ABC.indexOf(c) + (decrypt ? -1 : 1) * ABC.indexOf(clean[i % clean.length]))],
+    (c, i) => {
+      const value = ABC.indexOf(c),
+        keyLetter = clean[i % clean.length],
+        shift = variant === "gronsfeld" ? Number(keyLetter) : ABC.indexOf(keyLetter);
+      if (variant === "beaufort") return ABC[mod(shift - value)];
+      const direction = (decrypt ? -1 : 1) * (variant === "variant-beaufort" ? -1 : 1);
+      return ABC[mod(value + direction * shift)];
+    },
     preserve,
   );
 }
