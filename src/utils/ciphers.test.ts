@@ -34,6 +34,28 @@ describe("classical ciphers", () => {
     expect(substitute(substitute(PRACTICE, alphabet, false), alphabet)).toBe(letters(PRACTICE));
     expect(() => substitute("ABC", "A".repeat(26))).toThrow();
   });
+  it("matches independent Beaufort, variant Beaufort and Gronsfeld vectors", () => {
+    expect(vigenere("ATTACKATDAWN", "LEMON", false, false, "beaufort")).toBe("LLTOLBETLNPR");
+    expect(vigenere("LLTOLBETLNPR", "LEMON", true, false, "beaufort")).toBe("ATTACKATDAWN");
+    expect(vigenere("ATTACKATDAWN", "LEMON", false, false, "variant-beaufort")).toBe(
+      "PPHMPZWHPNLJ",
+    );
+    expect(vigenere("PPHMPZWHPNLJ", "LEMON", true, false, "variant-beaufort")).toBe("ATTACKATDAWN");
+    expect(vigenere("ATTACKATDAWN", "314", false, false, "gronsfeld")).toBe("DUXDDODUHDXR");
+    expect(vigenere("DUXDDODUHDXR", "314", true, false, "gronsfeld")).toBe("ATTACKATDAWN");
+    expect(vigenere("Ab! cd?", "B", true, true, "beaufort")).toBe("BA! ZY?");
+    for (const key of ["", "BOT", "3 14", "3.14", "-1"])
+      expect(() => vigenere("ABC", key, true, false, "gronsfeld")).toThrow("only digits");
+  });
+  it("uses reflected or shifted permutations for every variant and key value", () => {
+    for (const variant of ["vigenere", "beaufort", "variant-beaufort", "gronsfeld"] as const)
+      for (let shift = 0; shift < (variant === "gronsfeld" ? 10 : 26); shift++) {
+        const key = variant === "gronsfeld" ? String(shift) : ABC[shift];
+        expect(vigenere(vigenere(ABC, key, false, false, variant), key, true, false, variant)).toBe(
+          ABC,
+        );
+      }
+  });
   it("normalises block spacing and formats short final groups", () => {
     expect(letters("Abcde fghij!\nK")).toBe("ABCDEFGHIJK");
     expect(format("ABCDEFGHIJK")).toBe("ABCDE FGHIJ K");
@@ -117,8 +139,10 @@ describe("analysis", () => {
     expect(coincidence(PRACTICE)).toBeGreaterThan(0.06);
     expect(coincidence(PRACTICE)).toBeLessThan(0.075);
     expect(ngrams(PRACTICE, 3)[0].gram).toBe("THE");
-    expect(SAMPLES.map((s) => s.text.length).every((n) => n === letters(PRACTICE).length)).toBe(
-      true,
-    );
+    expect(
+      SAMPLES.filter((s) => s.tool !== "polybius")
+        .map((s) => s.text.length)
+        .every((n) => n === letters(PRACTICE).length),
+    ).toBe(true);
   });
 });

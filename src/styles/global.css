@@ -2761,6 +2761,169 @@ summary {
   min-width: 390px;
 }
 
+.polybius-square {
+  max-width: 360px;
+  text-align: center;
+}
+.polybius-square th,
+.polybius-square td {
+  text-align: center;
+}
+.square-editor {
+  margin: 1.5rem 0;
+}
+.polybius-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 260px);
+  gap: 1.5rem;
+  align-items: center;
+}
+.code-histogram {
+  height: 240px;
+  min-width: 650px;
+}
+.code-histogram .chart-column > span {
+  height: 44px;
+  line-height: 1.4;
+}
+.bifid-analysis .length-chart button[aria-pressed="true"] {
+  background: #edf2df;
+}
+.bifid-analysis .length-chart button[aria-pressed="true"] i {
+  background: var(--green);
+}
+.fractionation-details {
+  margin: 1rem 0;
+}
+.bifid-steps td {
+  overflow-wrap: anywhere;
+  max-width: 30rem;
+}
+.bifid-solver {
+  margin: 1.5rem 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1rem;
+}
+.bifid-solver > summary {
+  font-weight: 700;
+}
+.bifid-solver .controls {
+  flex-wrap: wrap;
+}
+.solver-plot {
+  margin: 1.5rem 0;
+}
+.solver-plot svg {
+  display: block;
+  width: 100%;
+  background: #f7f9f1;
+}
+.solver-plot text {
+  font: 11px var(--mono);
+  fill: var(--muted);
+}
+.solver-plot path {
+  fill: none;
+  stroke-linejoin: round;
+}
+.plot-axis {
+  stroke: #b9c3ad;
+  stroke-width: 1;
+}
+.plot-current {
+  stroke: #718ca7;
+  stroke-width: 1.5;
+}
+.plot-best {
+  stroke: var(--green);
+  stroke-width: 2.5;
+}
+.plot-temperature {
+  stroke: #a45b1d;
+  stroke-width: 1.8;
+}
+.solver-plot figcaption {
+  font-size: 11px;
+  line-height: 1.6;
+  margin-top: 0.5rem;
+}
+.score-current {
+  color: #426782;
+}
+.score-best {
+  color: var(--green);
+  font-weight: 700;
+}
+.score-temperature {
+  color: #8d4b16;
+}
+.solver-square-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.solver-square h5 {
+  margin: 1rem 0 0.5rem;
+}
+.solver-square-cells {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-width: 240px;
+  gap: 3px;
+  margin-bottom: 1rem;
+}
+.solver-square-cells span {
+  background: #edf2df;
+  padding: 0.4rem;
+  text-align: center;
+  font-family: var(--mono);
+}
+.solver-square-cells .changed-cell {
+  background: #d1e59d;
+  text-decoration: underline;
+  font-weight: 700;
+}
+.solver-trial .cipher-excerpt {
+  max-height: 8rem;
+  overflow: auto;
+}
+.solver-best {
+  margin: 1.5rem 0;
+}
+.bifid-distance-chart {
+  display: flex;
+  gap: 5px;
+  min-width: 720px;
+  padding: 1rem 0;
+}
+.bifid-distance-chart > div {
+  flex: 1;
+  min-width: 14px;
+  text-align: center;
+  font: 10px var(--mono);
+}
+.bifid-distance-chart span {
+  display: block;
+  position: relative;
+  height: 110px;
+  background: #edf2df;
+  margin-bottom: 6px;
+}
+.bifid-distance-chart i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: var(--green);
+}
+@media (max-width: 600px) {
+  .polybius-settings {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+}
+
 .clue-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -1,4 +1,12 @@
-import { caesar, keyedAlphabet, substitute, transpose, vigenere } from "./ciphers";
+import {
+  caesar,
+  keyedAlphabet,
+  substitute,
+  transpose,
+  vigenere,
+  type VigenereVariant,
+} from "./ciphers";
+import { bifid, polybiusEncode } from "./fractionation";
 export const PRACTICE =
   "THE OTHER EXPLORERS WERE THERE WHEN THE LETTER ARRIVED. THE THREE FRIENDS READ THE LETTER TOGETHER. THERE WAS A SECRET HIDDEN IN THE OLD TOWER AND THE ONLY WAY TO FIND IT WAS TO FOLLOW THE RIVER. THEY GATHERED THEIR THINGS AND SET OFF BEFORE THE WEATHER TURNED. EVERYWHERE THEY LOOKED THERE WERE MORE CLUES. THE LETTER TOLD THEM TO SEARCH THE NORTHERN WALL WHERE THE STONES WERE WORN BY THE RAIN. AFTER THREE HOURS THEY FOUND THE ANSWER. THE TREASURE WAS NEVER GOLD BUT THE KNOWLEDGE THEY HAD GAINED BY WORKING TOGETHER. THE OTHER EXPLORERS RETURNED TO THEIR AFTERSCHOOL CLUB TO SHARE THE STORY WITH THEIR FRIENDS." +
   " DURING THE FOLLOWING WEEK, MEMBERS BEGAN PLANNING A WALK THROUGH AN UNFAMILIAR PART OF TOWN. AN OLD MAP SHOWED A CANAL, TWO BRIDGES AND A SMALL PUBLIC GARDEN. ALTHOUGH MOST OF THE BUILDINGS HAD CHANGED, SOME STREET NAMES SURVIVED. AMINA BROUGHT A NOTEBOOK, JOSH PACKED SANDWICHES, AND OLIVER CHECKED WHICH BUS WOULD TAKE THEM HOME. EACH PERSON HAD A DIFFERENT JOB AND A CHANCE TO MAKE A SUGGESTION." +
@@ -9,7 +17,14 @@ export const PRACTICE =
   " BACK AT THE CLUB, EVERYONE CONTRIBUTED SOMETHING TO A LARGE DISPLAY. DRAWINGS WENT BESIDE PHOTOGRAPHS, AND SHORT DESCRIPTIONS EXPLAINED WHAT HAD BEEN FOUND. NO TWO ACCOUNTS WERE QUITE ALIKE. ONE FOCUSED ON ANIMALS AND PLANTS, ANOTHER ON MACHINES AND TRANSPORT, WHILE A THIRD COLLECTED SNIPPETS OF CONVERSATION. PUTTING THEM TOGETHER GAVE A FULLER PICTURE THAN ANY SINGLE ACCOUNT COULD PROVIDE." +
   " THE FINAL TASK WAS TO PREPARE INSTRUCTIONS FOR ANOTHER GROUP. THESE NEEDED TO BE CLEAR ENOUGH FOR SOMEONE WHO HAD NEVER VISITED THE AREA. DISTANCES, LANDMARKS AND LEFT OR RIGHT TURNS ALL MATTERED. AN AMBIGUOUS SENTENCE COULD SEND A WALKER IN THE WRONG DIRECTION. BY TRYING THE ROUTE AGAIN AND CHECKING EACH STEP, THE MEMBERS FOUND SEVERAL PLACES WHERE A SMALL CHANGE IN WORDING WOULD MAKE A BIG DIFFERENCE." +
   " AT THE NEXT MEETING THEY EXCHANGED THEIR NOTES WITH FRIENDS FROM A NEIGHBOURING CLUB. SOME QUESTIONS HAD QUICK ANSWERS; OTHERS LED TO LONG DISCUSSIONS. NOBODY EXPECTED EVERY FIRST ATTEMPT TO SUCCEED. WHAT MATTERED WAS BEING WILLING TO TRY AN IDEA, CHECK IT AGAINST THE AVAILABLE INFORMATION, AND CHANGE IT WHEN NECESSARY. THAT HABIT WAS JUST AS VALUABLE WHEN SOLVING A CIPHER AS WHEN FINDING A WAY THROUGH TOWN.";
-export const SAMPLES = [
+export const SAMPLES: {
+  name: string;
+  text: string;
+  answer: string;
+  tool?: string;
+  variant?: VigenereVariant;
+  key?: string;
+}[] = [
   {
     name: "Substitution · ORANGE",
     text: substitute(PRACTICE, keyedAlphabet("ORANGE"), false),
@@ -30,5 +45,46 @@ export const SAMPLES = [
     name: "Vigenère · BOT",
     text: vigenere(PRACTICE, "BOT", false),
     answer: "Key BOT (shifts 1, 14, 19). Key length 3; multiples may also score well.",
+    tool: "vigenere",
+    variant: "vigenere",
+    key: "BOT",
+  },
+  {
+    name: "Beaufort · BOT",
+    text: vigenere(PRACTICE, "BOT", false, false, "beaufort"),
+    answer: "Beaufort, key BOT. Each alphabet is reversed; encode and decode use key minus letter.",
+    tool: "vigenere",
+    variant: "beaufort",
+    key: "BOT",
+  },
+  {
+    name: "Variant Beaufort · BOT",
+    text: vigenere(PRACTICE, "BOT", false, false, "variant-beaufort"),
+    answer: "Variant Beaufort, key BOT. Add the key shifts to decode.",
+    tool: "vigenere",
+    variant: "variant-beaufort",
+    key: "BOT",
+  },
+  {
+    name: "Gronsfeld · 314",
+    text: vigenere(PRACTICE, "314", false, false, "gronsfeld"),
+    answer: "Gronsfeld, numeric key 314. Subtract the repeating shifts 3, 1, 4 to decode.",
+    tool: "vigenere",
+    variant: "gronsfeld",
+    key: "DBE",
+  },
+  {
+    name: "Polybius · standard square",
+    text: polybiusEncode(PRACTICE).replace(/ /g, ""),
+    answer:
+      "Standard I/J square, coordinate labels 12345, row then column. The default letter labels are already the plaintext (J becomes I).",
+    tool: "polybius",
+  },
+  {
+    name: "Bifid · period 5",
+    text: bifid(PRACTICE, undefined, 5, false),
+    answer:
+      "Standard I/J square, period 5. Reset the square and use period 5. Look for the repeating distance pattern, then check restored IC. J becomes I.",
+    tool: "bifid",
   },
 ];

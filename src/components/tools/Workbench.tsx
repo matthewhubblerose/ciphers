@@ -12,6 +12,7 @@ import {
   substitute,
   transpose,
   vigenere,
+  type VigenereVariant,
 } from "../../utils/ciphers";
 import {
   ENGLISH_GROUPS,
@@ -26,6 +27,7 @@ import GroupChart from "./GroupChart";
 import { englishGroups, englishGroupPercent } from "../../utils/englishGroups";
 import KeyLengthAnalysis from "./KeyLengthAnalysis";
 import KeyStreamText from "./KeyStreamText";
+import { BifidTool, PolybiusTool } from "./FractionationTools";
 
 const TOOLS = [
   ["frequency", "Frequency", "01"],
@@ -34,6 +36,8 @@ const TOOLS = [
   ["substitution", "Substitution", "04"],
   ["transposition", "Transposition", "05"],
   ["vigenere", "Vigenère", "06"],
+  ["polybius", "Polybius", "07"],
+  ["bifid", "Bifid", "08"],
 ];
 type SubstitutionMode = "manual" | "decode" | "encode";
 type Route = "blocks" | "columnar" | "undo-blocks" | "undo-columnar";
@@ -59,9 +63,11 @@ export default function Workbench() {
     [expandedGrid, setExpandedGrid] = useState(false),
     [route, setRoute] = useState<Route>("blocks"),
     [drag, setDrag] = useState<number | null>(null);
-  const [vigKey, setVigKey] = useState("BOT"),
+  const [vigLetterKey, setVigLetterKey] = useState("BOT"),
+    [vigNumericKey, setVigNumericKey] = useState("DBE"),
     [column, setColumn] = useState(0),
-    [vigDecode, setVigDecode] = useState(true);
+    [vigDecode, setVigDecode] = useState(true),
+    [vigVariant, setVigVariant] = useState<VigenereVariant>("vigenere");
   const [message, setMessage] = useState(""),
     [sample, setSample] = useState(-1),
     [ready, setReady] = useState(false);
@@ -100,11 +106,17 @@ export default function Workbench() {
         nav.getBoundingClientRect().left -
         (nav.clientWidth - selected.clientWidth) / 2;
   }, [tool]);
+  const numericKey = vigVariant === "gronsfeld",
+    vigKey = numericKey ? vigNumericKey : vigLetterKey,
+    setVigKey = numericKey ? setVigNumericKey : setVigLetterKey;
   const clean = letters(text),
     selectedColumn = Math.max(0, Math.min(column, vigKey.length - 1));
   const columnCipher = vigKey ? keyColumn(text, vigKey.length, selectedColumn) : "";
   const selectedShift = vigKey ? ABC.indexOf(vigKey[selectedColumn]) : 0;
-  const shiftedColumn = caesar(columnCipher, selectedShift, vigDecode);
+  const effectiveVigKey = numericKey ? [...vigKey].map((c) => ABC.indexOf(c)).join("") : vigKey,
+    shiftedColumn = vigKey
+      ? vigenere(columnCipher, effectiveVigKey[selectedColumn], vigDecode, false, vigVariant)
+      : "";
   const display = (raw: string) =>
     formatOutput(raw, text, {
       spacing,
@@ -145,7 +157,8 @@ export default function Workbench() {
         true,
       );
     }
-    if (tool === "vigenere") result = vigenere(clean, vigKey, vigDecode);
+    if (tool === "vigenere")
+      result = vigenere(clean, effectiveVigKey, vigDecode, false, vigVariant);
   } catch (e) {
     error = (e as Error).message;
   }
@@ -167,7 +180,7 @@ export default function Workbench() {
   }
   function updateVig(index: number, value: number) {
     const key = [...vigKey];
-    key[index] = ABC[mod(value)];
+    key[index] = ABC[numericKey ? ((value % 10) + 10) % 10 : mod(value)];
     setVigKey(key.join(""));
     setColumn(index);
   }
@@ -209,7 +222,11 @@ export default function Workbench() {
         <section class="input-panel">
           <div class="panel-heading">
             <label for="cipher-input">Your message</label>
-            <span class="mono muted">{clean.length} LETTERS</span>
+            <span class="mono muted">
+              {["polybius", "bifid"].includes(tool)
+                ? `${[...text].length} CHARACTERS`
+                : `${clean.length} LETTERS`}
+            </span>
           </div>
           <textarea
             id="cipher-input"
@@ -234,7 +251,18 @@ export default function Workbench() {
                 onChange={(e) => {
                   const index = Number(e.currentTarget.value);
                   setSample(index);
-                  if (index >= 0) setText(format(SAMPLES[index].text));
+                  if (index >= 0) {
+                    const selected = SAMPLES[index];
+                    setText(format(selected.text));
+                    if (selected.tool) changeTool(selected.tool);
+                    if (selected.variant) {
+                      setVigVariant(selected.variant);
+                      if (selected.variant === "gronsfeld") setVigNumericKey(selected.key ?? "DBE");
+                      else setVigLetterKey(selected.key ?? "BOT");
+                      setVigDecode(true);
+                      setColumn(0);
+                    }
+                  }
                 }}
               >
                 <option value={-1}>Choose an example…</option>
@@ -719,13 +747,31 @@ export default function Workbench() {
             <>
               <div class="controls">
                 <label class="field">
+                  Cipher variant
+                  <select
+                    value={vigVariant}
+                    onChange={(e) => setVigVariant(e.currentTarget.value as VigenereVariant)}
+                  >
+                    <option value="vigenere">Vigenère</option>
+                    <option value="beaufort">Beaufort (reversed alphabets)</option>
+                    <option value="variant-beaufort">Variant Beaufort</option>
+                    <option value="gronsfeld">Gronsfeld (numeric key)</option>
+                  </select>
+                </label>
+                <label class="field">
                   Key
                   <input
-                    value={vigKey}
+                    value={effectiveVigKey}
                     maxLength={40}
-                    placeholder="e.g. BOT"
+                    placeholder={numericKey ? "e.g. 314" : "e.g. BOT"}
                     onInput={(e) => {
-                      setVigKey(letters(e.currentTarget.value).slice(0, 40));
+                      const value = e.currentTarget.value;
+                      setVigKey(
+                        (numericKey
+                          ? [...value.replace(/\D/g, "")].map((d) => ABC[Number(d)]).join("")
+                          : letters(value)
+                        ).slice(0, 40),
+                      );
                       setColumn(0);
                     }}
                   />
@@ -751,14 +797,34 @@ export default function Workbench() {
                     value={vigDecode ? "subtract" : "add"}
                     onChange={(e) => setVigDecode(e.currentTarget.value === "subtract")}
                   >
-                    <option value="subtract">Subtract shifts (decode)</option>
-                    <option value="add">Add shifts (encode)</option>
+                    <option value="subtract">
+                      {vigVariant === "beaufort"
+                        ? "Key minus ciphertext (decode)"
+                        : vigVariant === "variant-beaufort"
+                          ? "Add shifts (decode)"
+                          : "Subtract shifts (decode)"}
+                    </option>
+                    <option value="add">
+                      {vigVariant === "beaufort"
+                        ? "Key minus plaintext (encode)"
+                        : vigVariant === "variant-beaufort"
+                          ? "Subtract shifts (encode)"
+                          : "Add shifts (encode)"}
+                    </option>
                   </select>
                 </label>
               </div>
               <p class="hint">
-                A = 0, B = 1, …, Z = 25. BOT means shifts 1, 14, 19. Select a key position to
-                inspect its letters.
+                {numericKey
+                  ? "Each key digit is a shift from 0 to 9, repeated across the message."
+                  : "A = 0, B = 1, …, Z = 25. BOT means shifts 1, 14, 19."}{" "}
+                Select a key position to inspect its letters.
+                {vigVariant === "beaufort" &&
+                  " Beaufort uses C = K − P and P = K − C (mod 26). Its alphabets run backwards, and the same operation encodes and decodes."}
+                {vigVariant === "variant-beaufort" &&
+                  " Variant Beaufort uses C = P − K; decode with P = C + K (mod 26)."}
+                {(vigVariant === "vigenere" || numericKey) &&
+                  " Encode with C = P + K; decode with P = C − K (mod 26)."}
               </p>
               <div class="key-characters">
                 {[...vigKey].map((c, i) => (
@@ -771,7 +837,7 @@ export default function Workbench() {
                       aria-pressed={selectedColumn === i}
                       onClick={() => setColumn(i)}
                     >
-                      #{i + 1} <b>{c}</b>
+                      #{i + 1} <b>{numericKey ? ABC.indexOf(c) : c}</b>
                     </button>
                     <div>
                       <button
@@ -809,14 +875,15 @@ export default function Workbench() {
                     <label for="column-shift">
                       Selected key shift:{" "}
                       <strong>
-                        {selectedShift} / {vigKey[selectedColumn]}
+                        {selectedShift}
+                        {!numericKey && ` / ${vigKey[selectedColumn]}`}
                       </strong>
                     </label>
                     <input
                       id="column-shift"
                       type="range"
                       min={0}
-                      max={25}
+                      max={numericKey ? 9 : 25}
                       value={selectedShift}
                       onInput={(e) => updateVig(selectedColumn, Number(e.currentTarget.value))}
                     />
@@ -825,10 +892,39 @@ export default function Workbench() {
                       aria-label="Selected shift number"
                       type="number"
                       min={0}
-                      max={25}
+                      max={numericKey ? 9 : 25}
                       value={selectedShift}
                       onInput={(e) => updateVig(selectedColumn, Number(e.currentTarget.value))}
                     />
+                  </div>
+                  <div class="table-scroll">
+                    <table class="alphabet-reference">
+                      <caption>
+                        Selected position: {vigDecode ? "decoding" : "encoding"} alphabet
+                      </caption>
+                      <tbody>
+                        <tr>
+                          <th>Input</th>
+                          {[...ABC].map((c) => (
+                            <td key={c}>{c}</td>
+                          ))}
+                        </tr>
+                        <tr>
+                          <th>Output</th>
+                          {[
+                            ...vigenere(
+                              ABC,
+                              effectiveVigKey[selectedColumn],
+                              vigDecode,
+                              false,
+                              vigVariant,
+                            ),
+                          ].map((c, i) => (
+                            <td key={i}>{c}</td>
+                          ))}
+                        </tr>
+                      </tbody>
+                    </table>
                   </div>
                   <FrequencyPlot text={shiftedColumn} counts label="Shifted column" />
                   <div class="panel-heading">
@@ -861,7 +957,9 @@ export default function Workbench() {
               />
             </>
           )}
-          {!["frequency", "ngrams"].includes(tool) && (
+          {tool === "polybius" && <PolybiusTool text={text} copy={copy} />}
+          {tool === "bifid" && <BifidTool text={text} copy={copy} />}
+          {!["frequency", "ngrams", "polybius", "bifid"].includes(tool) && (
             <>
               <div class="output-options">
                 <label>
@@ -944,7 +1042,9 @@ export default function Workbench() {
           <p class="status" role="status">
             {message}
           </p>
-          {!clean && <p class="empty">Enter a message or choose a practice cipher.</p>}
+          {!(tool === "polybius" ? text.trim() : clean) && (
+            <p class="empty">Enter a message or choose a practice cipher.</p>
+          )}
         </section>
       </div>
     </div>
