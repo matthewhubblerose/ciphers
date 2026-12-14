@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "site": "https://matthewhubblerose.github.io/ciphers/",
+  "links": [
+    {
+      "url": "https://cs.uri.edu/cryptography/classical-ciphers/substitution/cryptanalysis-demo.html",
+      "foundIn": ["build:guides/substitution/index.html", "src/pages/guides/substitution.astro"],
+      "review": {
+        "status": "approved",
+        "reviewedBy": "Matthew Hubble-Rose",
+        "reviewedOn": "2026-12-14",
+        "notes": ""
+      }
+    },
+    {
+      "url": "https://cs.uri.edu/cryptography/classical-ciphers/vigenere/cryptanalysis-article.html",
+      "foundIn": [
+        "build:guides/identify/index.html",
+        "build:guides/vigenere/index.html",
+        "src/pages/guides/identify.astro",
+        "src/pages/guides/vigenere.astro"
+      ],
+      "review": {
+        "status": "approved",
+        "reviewedBy": "Matthew Hubble-Rose",
+        "reviewedOn": "2026-12-14",
+        "notes": ""
+      }
+    },
+    {
+      "url": "https://matthewhubblerose.github.io/ciphersdecks/cipher-analysis/",
+      "foundIn": ["build:decks/frequency/index.html", "build:decks/transposition/index.html"],
+      "review": {
+        "status": "approved",
+        "reviewedBy": "Matthew Hubble-Rose",
+        "reviewedOn": "2026-12-14",
+        "notes": ""
+      }
+    },
+    {
+      "url": "https://matthewhubblerose.github.io/ciphersguides/identify/",
+      "foundIn": ["build:guides/frequency/index.html"],
+      "review": {
+        "status": "approved",
+        "reviewedBy": "Matthew Hubble-Rose",
+        "reviewedOn": "2026-12-14",
+        "notes": ""
+      }
+    },
+    {
+      "url": "https://support.google.com/docs/answer/54813?hl=en-GB",
+      "foundIn": ["build:guides/transposition/index.html", "src/pages/guides/transposition.astro"],
+      "review": {
+        "status": "approved",
+        "reviewedBy": "Matthew Hubble-Rose",
+        "reviewedOn": "2026-12-14",
+        "notes": ""
+      }
+    },
+    {
+      "url": "https://support.google.com/docs/answer/9368244?hl=en",
+      "foundIn": ["build:guides/transposition/index.html", "src/pages/guides/transposition.astro"],
+      "review": {
+        "status": "approved",
+        "reviewedBy": "Matthew Hubble-Rose",
+        "reviewedOn": "2026-12-14",
+        "notes": ""
+      }
+    },
+    {
+      "url": "https://support.google.com/docs/table/25273?hl=en",
+      "foundIn": ["build:guides/transposition/index.html", "src/pages/guides/transposition.astro"],
+      "review": {
+        "status": "approved",
+        "reviewedBy": "Matthew Hubble-Rose",
+        "reviewedOn": "2026-12-14",
+        "notes": ""
+      }
+    },
+    {
+      "url": "https://support.microsoft.com/en-gb/excel/move-or-copy-cells-rows-and-columns",
+      "foundIn": ["build:guides/transposition/index.html", "src/pages/guides/transposition.astro"],
+      "review": {
+        "status": "approved",
+        "reviewedBy": "Matthew Hubble-Rose",
+        "reviewedOn": "2026-12-14",
+        "notes": ""
+      }
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/excel/functions/sequence-function",
+      "foundIn": ["build:guides/transposition/index.html", "src/pages/guides/transposition.astro"],
+      "review": {
+        "status": "approved",
+        "reviewedBy": "Matthew Hubble-Rose",
+        "reviewedOn": "2026-12-14",
+        "notes": ""
+      }
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/office/mid-function-d5f9e25c-d7d6-472e-b568-4ecb12433028",
+      "foundIn": ["build:guides/transposition/index.html", "src/pages/guides/transposition.astro"],
+      "review": {
+        "status": "approved",
+        "reviewedBy": "Matthew Hubble-Rose",
+        "reviewedOn": "2026-12-14",
+        "notes": ""
+      }
+    },
+    {
+      "url": "https://www.cs.trincoll.edu/cryptography/vigenere.html",
+      "foundIn": [
+        "build:guides/identify/index.html",
+        "build:guides/vigenere/index.html",
+        "src/pages/guides/identify.astro",
+        "src/pages/guides/vigenere.astro"
+      ],
+      "review": {
+        "status": "approved",
+        "reviewedBy": "Matthew Hubble-Rose",
+        "reviewedOn": "2026-12-14",
+        "notes": ""
+      }
+    },
+    {
+      "url": "https://www.nku.edu/~christensen/1901csscmat483%20section%2013%20vigenere%20cryptography.pdf",
+      "foundIn": ["build:guides/vigenere/index.html", "src/pages/guides/vigenere.astro"],
+      "review": {
+        "status": "approved",
+        "reviewedBy": "Matthew Hubble-Rose",
+        "reviewedOn": "2026-12-14",
+        "notes": ""
+      }
+    },
+    {
+      "url": "https://www.norvig.com/mayzner.html",
+      "foundIn": [
+        "build:_astro/GroupChart.js",
+        "build:_astro/Workbench.js",
+        "build:_astro/bifidSolver.worker-BfEFyiaD.js",
+        "build:guides/identify/index.html",
+        "build:guides/substitution/index.html",
+        "build:guides/vigenere/index.html",
+        "src/components/tools/GroupChart.tsx",
+        "src/components/tools/Workbench.tsx",
+        "src/data/bifidEnglish.json",
+        "src/data/englishNgrams.json",
+        "src/pages/guides/identify.astro",
+        "src/pages/guides/substitution.astro",
+        "src/pages/guides/vigenere.astro"
+      ],
+      "review": {
+        "status": "approved",
+        "reviewedBy": "Matthew Hubble-Rose",
+        "reviewedOn": "2026-12-14",
+        "notes": ""
+      }
+    },
+    {
+      "url": "https://www.norvig.com/tsv/ngrams-all.tsv.zip",
+      "foundIn": ["build:_astro/GroupChart.js", "src/data/englishNgrams.json"],
+      "review": {
+        "status": "approved",
+        "reviewedBy": "Matthew Hubble-Rose",
+        "reviewedOn": "2026-12-14",
+        "notes": ""
+      }
+    },
+    {
+      "url": "https://www.nsa.gov/portals/75/documents/news-features/declassified-documents/friedman-documents/lectures-speeches/FOLDER_175/41758839079798.pdf",
+      "foundIn": ["build:guides/vigenere/index.html", "src/pages/guides/vigenere.astro"],
+      "review": {
+        "status": "approved",
+        "reviewedBy": "Matthew Hubble-Rose",
+        "reviewedOn": "2026-12-14",
+        "notes": ""
+      }
+    }
+  ]
+}
